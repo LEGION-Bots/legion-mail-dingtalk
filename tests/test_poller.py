@@ -89,6 +89,24 @@ def test_file_message_keeps_filename_and_mime():
     assert a["mime"] == "application/pdf"
 
 
+def test_file_mime_prefers_filename_over_oss_content_type():
+    fake = FakeDingTalk()
+    fake.resources["dc_txt1"] = (b"hello", "application/octet-stream")
+    data = make_message(msgtype="file", content={"downloadCode": "dc_txt1", "fileName": "searchRes.txt"})
+    item = build_item(data, fake)
+    assert item is not None
+    assert item["attachments"][0]["mime"] == "text/plain"
+
+
+def test_picture_without_filename_keeps_upstream_content_type():
+    fake = FakeDingTalk()
+    fake.resources["dc_p1"] = (b"PNG", "image/png")
+    data = make_message(msgtype="picture", content={"downloadCode": "dc_p1"})
+    item = build_item(data, fake)
+    assert item is not None
+    assert item["attachments"][0]["mime"] == "image/png"
+
+
 def test_download_failure_is_unavailable_not_batch_failure():
     fake = FakeDingTalk()
     fake.fail_download = DingTalkError("boom", kind="retryable")

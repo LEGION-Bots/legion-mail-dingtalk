@@ -168,7 +168,9 @@ def _collect_attachments(
                 "external_ref": code,
                 "bytes": {"kind": "base64", "data": b64},
                 "filename": filename,
-                "mime": ctype or mime,
+                # 钉钉的下载链接走 OSS，content-type 常常只是 application/octet-stream ——
+                # 文件名猜得出来就先用文件名（`.txt` → text/plain），猜不出来才用服务端的
+                "mime": mime or ctype,
                 "transcript": None,
             }
         )

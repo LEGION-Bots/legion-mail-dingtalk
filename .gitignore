@@ -16,3 +16,5 @@ wheels/
 # 临时探针
 tmp_*.py
 tmp_*.json
+tmp_*.png
+tmp_*.zip
